@@ -5,21 +5,23 @@
 
 #define addText(a)   printOffset += sprintf(pBuffer+printOffset,a);
 
-#ifdef del
 
-char *  ext_subjectKeyIdentifier( char * pData, char * pBuffer, int lBuffer)
+
+char *  ext_subjectKeyIdentifier( char * pData) // , char * pBuffer, int lBuffer)
 {
+    char * pBuffer = &ccpBuffer[0];
     int l1;
-    *label =  "x509_ext_subjectKeyIdentifier";
+    // *label =  "x509_ext_subjectKeyIdentifier";
     pData = checkAndGetNext(OCTET,pData,&l1); 
 
-    return bufferHexLine(pData,l1,
-                         pBuffer,
-                        lBuffer);
+    pBuffer  =bufferHexLine(pData,l1);
+                 //        pBuffer,
+                 //     lBuffer);
+    return pBuffer;                       
 }
 
-#endif
-int  ext_keyUsage( x509_extension * ext, char * pBuffer, int lBuffer)
+
+int  ext_keyUsage( x509_extension * ext, char * pBuffer) // , int lBuffer)
 {
     // Data is type,length, field 
     // the top byte of the field data is how many bits are ignored in the last byte
@@ -27,14 +29,14 @@ int  ext_keyUsage( x509_extension * ext, char * pBuffer, int lBuffer)
     
     // x509_extensions * pXE;
     // pXE = & ptbsCbertificate. extensions;
-    int i;
+    // int i;
     char keyUsage;
     char keyUsage2;
     keyUsage = 0;
-    x509_extension * x;
+    // x509_extension * x;
     int printOffset = 0;
     int length;
-    int l1; // length of data returned
+    // int l1; // length of data returned
     memcpy(&keyUsage,  ext -> value.data+3,1); // over the T,L,ignore bits field
     memcpy(&keyUsage2, ext -> value.data+4,1); // possible part 2
 
@@ -53,8 +55,8 @@ int  ext_keyUsage( x509_extension * ext, char * pBuffer, int lBuffer)
     if (length > 1)
     {
         if ( keyUsage2 & 0x80) addText("DecryptOnly, ");
-            } 
-    printf("???? ext key %s\n",pBuffer);         
+    } 
+    // printf(" %s\n",pBuffer);         
 }            
 
 // get extension ....  n and return the type and the value
@@ -67,7 +69,7 @@ int getExtension(int n, x509_certificate *   pX509, char ** label, char * pBuffe
     // x = pXE -> extensions;
     // printf("extension\n");
     // printf(">>>>>>  %d %d\n",n,pXE-> count);
-    if (n > = pXE -> count ) 
+    if (n >= pXE -> count ) 
         return 4 ; // no more
 
     for (i  = 0;i < pXE -> count; i ++)
@@ -75,31 +77,32 @@ int getExtension(int n, x509_certificate *   pX509, char ** label, char * pBuffe
         // loop around until we reach the number
         if (i != n)
           continue;
-        int rc = 0;
+        // int rc = 0;
         int printOffset = 0;
         int l1; // length of data returned
         int v = pXE -> extensions[i].type;
         char * pData = (char * ) pXE ->  extensions[i].value.data;
-        int length = pXE ->  extensions[i].value.length;
+        int length =             pXE ->  extensions[i].value.length;
+        // printHex(stdout,&pXE -> extensions[i],sizeof(pXE -> extensions[i]));
         // printOffset += sprintf(pBuffer+printOffset,"Critical\0");
         // printf("\nextension number %i value %i ",i,v);
         if ( pXE -> extensions[i].critical)
            addText("Critical, ") 
         else 
-           addText("Not Critical,") 
+           addText("Not Critical, ") 
   
         if (v == x509_ext_keyUsage  )
         {
             // printf("====%s %d == in extkeyusage\n",__FILE__,__LINE__); 
             * label = "x509_ext_keyUsage";
-            ext_keyUsage(& pXE ->  extensions[i],pBuffer+printOffset,lBuffer);              
+            ext_keyUsage(& pXE ->  extensions[i],pBuffer+printOffset);              
         }
 
         else
         if( v == x509_ext_subjectKeyIdentifier )
         {
             *label =  "x509_ext_subjectKeyIdentifier";
-            
+            // ext_subjectKeyIdentifier(pData,lData,pBuffer,lBuffer)
             if (*pData != OCTET)  
             {   
                 printf(" File %s line %d: Expected %s %2.2x \n",__FILE__,__LINE__,"OCTET",pData);
@@ -107,21 +110,25 @@ int getExtension(int n, x509_certificate *   pX509, char ** label, char * pBuffe
                 return   4;
             } 
             pData = getLength(pData,&l1);
-            bufferHexLine(pData,l1,
-                           pBuffer,
-                           lBuffer);
+            //printf("FILE: %s %d %d\n",__FILE__,__LINE__,l1);
+            bufferHexLine(pData,l1);
+                        //   pBuffer,
+                        //   lBuffer);
+            strcat(pBuffer,&ccpBuffer[0]);            
 
         }
         else
         if( v == x509_ext_subjectAltName    ) 
-            subjectAltName(pData, pBuffer, lBuffer);
+            {
+                *label =  "x509_ext_subjectAltName";
+            subjectAltName(pData); //, pBuffer);
            // printSubjectAltName(pData);
-
+            }   
 
         else
         if( v == x509_ext_basicConstraints    )
         {
-            printf("x509_ext_basicConstraints\n");
+            * label = "x509_ext_basicConstraints";
             if (*pData != SEQUENCE)  
             {   
                 printf(" File %s line %d: Expected %s %2.2x \n",__FILE__,__LINE__,"SEQUENCE",pData);
@@ -151,8 +158,11 @@ int getExtension(int n, x509_certificate *   pX509, char ** label, char * pBuffe
             if ( * pData == IIA5String)  
             {
                pData = getLength(pData,&l1); 
+               // printHex(stdout,pData,l1);
             //  checkAndGetNext(IIA5String,pData,&l1);
+            // printHex(stdout,pData,l1+16);
               A2E(pData,l1); // convert from ASCII to EBCDIC
+              *(pData + l1) = 0;// set terminating null
               // printf("?????   copy databack \n");
               strncpy(pBuffer,pData,lBuffer);
               // printf("%*.*s\n",l1,l1,pData);
@@ -170,10 +180,11 @@ int getExtension(int n, x509_certificate *   pX509, char ** label, char * pBuffe
             * label = "x509_ext_authorityKeyIdentifier ";           
             pData = checkAndGetNextRC4(SEQUENCE,pData,&l1); 
             pData = checkAndGetNextRC4(OPTIONAL,pData,&l1); 
-            bufferHexLine(pData,l1,
-                           pBuffer,
-                           lBuffer);
+            bufferHexLine(pData,l1);
+                     //      pBuffer,
+                     //      lBuffer);
             //printHexLine(pData,l1);
+            strcat(pBuffer,&ccpBuffer[0]);  
             pData += l1; 
            //  printf("\n"); // a space after it      
         }
@@ -204,128 +215,6 @@ int getExtension(int n, x509_certificate *   pX509, char ** label, char * pBuffe
     return 0;
 }
 
-char *  print_extensions( x509_extensions * pXE)//  returns pointer to next  data ... or 0 for error 
-{
-    // x509_extensions * pXE;
-    // pXE = & ptbsCbertificate. extensions;
-    int i;
-    char keyUsage;
-    char keyUsage2;
-    keyUsage = 0;
-    x509_extension * x;
-    x = pXE -> extensions;
-    // printf("extension\n");
 
-    for (i  = 0;i < pXE -> count; i ++)
-    {        
-        int rc = 0;
-        int l1; // length of data returned
-        int v = pXE -> extensions[i].type;
-        char * pData = (char * ) pXE ->  extensions[i].value.data;
-        int length = pXE ->  extensions[i].value.length;
-
-        printf("\nextension number %i value %i ",i,v);
-        if ( pXE -> extensions[i].critical)
-           printf("Marked as Critical\n");
-  
-        if (v == x509_ext_keyUsage  )
-        {
-            // Data is type,length, field 
-            // the top byte of the field data is how many bits are ignored in the last byte
-            // So let's skip over this
-            
-            printf("x509_ext_keyUsage: ");
-
-            memcpy(&keyUsage,pXE ->  extensions[i].value.data+3,1); // over the T,L,ignore bits field
-            memcpy(&keyUsage2,pXE ->  extensions[i].value.data+4,1); // possible part 2
-
-            //printf("Keyusage %2.2x\n", keyUsage);
-            // https://www.rfc-editor.org/rfc/rfc5280.txt
-            if ( keyUsage & 0x80) printf("Digital Signature, ");
-            if ( keyUsage & 0x40) printf("Non Repudiation, ");
-            if ( keyUsage & 0x20) printf("Key Encipherment, ");
-            if ( keyUsage & 0x10) printf("Data Encipherphement, ");
-            if ( keyUsage & 0x08) printf("KeyAgreement, ");
-            if ( keyUsage & 0x04) printf("KeyCertSign, ");
-            if ( keyUsage & 0x02) printf("CRLSign, "); // only
-            if ( keyUsage & 0x01) printf("EncryptOnly, "); // only
-            if (length > 1)
-            {
-                if ( keyUsage2 & 0x80) printf("DecryptOnly, ");
-            }
-            printf("\n");
-           
-        }
-        else
-        if( v == x509_ext_subjectKeyIdentifier )
-        {
-            printf("x509_ext_subjectKeyIdentifier\n");
-            pData = checkAndGetNext(OCTET,pData,&l1); 
-            printHexLine(pData,l1);
-            pData += l1;
-        }
-        else
-        if( v == x509_ext_subjectAltName    ) 
-           printSubjectAltName(pData);
-        else
-        if( v == x509_ext_basicConstraints    )
-        {
-            printf("x509_ext_basicConstraints\n");
-            pData = checkAndGetNext(SEQUENCE,pData,&l1); 
-            if (* pData != 0x00)
-              printf("Flagged as CA");
-            //printHexLine(pData,l1);
-            /*
-              if the length of the data > 1 then the value following is 
-              pathLenConstraint       INTEGER (0..MAX) OPTIONAL }
-              it seems to be 0xff which is 255.
-            */
-            pData += l1;
-        }
-        else
-        if( v == x509_ext_unknown     )
-        {
-            printf("x509_ext_unknown    \n");
-            if ( * pData == IIA5String)  
-            {
-              checkAndGetNext(IIA5String,pData,&l1);
-              A2E(pData,l1); // convert from ASCII to EBCDIC
-              printf("%*.*s\n",l1,l1,pData);
-            }
-            else
-            printHex(stdout, pData, length );
-        }
-        else 
-        if( v == x509_ext_authorityKeyIdentifier    )
-        {
-            printf("x509_ext_authorityKeyIdentifier   \n");
-            pData = checkAndGetNext(SEQUENCE,pData,&l1); 
-            pData = checkAndGetNext(OPTIONAL,pData,&l1); 
-            printHexLine(pData,l1);
-            pData += l1; 
-            printf("\n"); // a space after it      
-        }
-        else
-        if( v == x509_ext_extKeyUsage   )
-        {
-            printf("x509_ext_extKeyUsage  \n");
-            pData = checkAndGetNext(SEQUENCE,pData,&l1); 
-            char * pEnd = pData + l1;
-            if ( * pData == OID) //  x509_ext_unknown 
-            while(pData < pEnd)
-            {               
-                checkAndGetNext(OID,pData,&l1); 
-                pData = printOID(pData,&l1); // returns the char after the data
-            }
-            printf("\n"); // a space after it      
-        }
-        else
-        {
-            printf("Not ANS.1 encoded. Type %d\n",v);
-            printHex(stdout,  pData,length);
-        }
-    }
-    printf("\n");// space out the output.
-}         
 
 #endif

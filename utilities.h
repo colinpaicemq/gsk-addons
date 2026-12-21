@@ -2,9 +2,9 @@
 #define COLINUTILITIES
 
 #define ifcase(value) case value: v = #value; break;
-
+char ccpBuffer[1024*1024]; // plenty big enough
 const char * blanks = "                                             ";
-void print_cert(pkcs_certificate * pc );
+//void print_cert(pkcs_certificate * pc );
 char * ccpformattime(struct tm * timeval, char * dest) ;
 void print_x509_algorithm_type( x509_algorithm_type ai,int indent);
 
@@ -18,14 +18,27 @@ void * printHexLine(char * p, int lData);
 char * hexof(char * in, int length, char * out);
 
 char *  print_extensions( x509_extensions * pXE);
-
-#include <printASN2.h>
-
-
-#include <OIDS.h>
-
 char * printOID(char * pData,int * length);
 char * getInteger(char * pInData, int * value);
+
+#define SEQUENCE 0x30
+#define INTEGER  0x02
+#define OCTET    0x04
+#define SET      0x31
+#define OID      0x06
+#define CONTEXT  0xA0  
+#define FILLER   0x05
+#define UNKNOWN13 0x13 
+//  0x16 is an ASCII string
+#define IIA5String  0x16
+#define OPTIONAL 0x80
+//  type 2  dNSNamefield
+#define DNS 0x82
+// IP address
+#define IPADDRESS 0x87
+#define OCTET    0x04
+#define BITSTRING  0x03
+
 #define checkType(name) \
 if (*pData != name)  \
    {   \
@@ -54,27 +67,14 @@ if (*pData != name)  \
 //      return (char *) 0 ;\
 //  }  
 
-void * printHexLine(char * p, int lData)
-{
-    int i;
-    char * pp;
-    pp = p;
+#include <OIDS.h>
 
-    for (i = 0;i<lData;i++)
-    {
-      if (i %64 ==  0 && i > 0 ) 
-           printf("\n%2.2X",*pp);
-      else 
-      if(i % 4 == 0 && i > 0 ) 
-          printf(" %2.2X",*pp);
-      else printf("%2.2X",*pp);
-      pp ++; 
-    }  
-    printf("\n");
-}
 
-int bufferHexLine(char * p, int lData,char * buffer,int lBuffer)
+
+
+char * bufferHexLine(char * p, int lData) ///,char * buffer,int lBuffer)
 {
+    char * pBuffer = &ccpBuffer[0];
     int i;
     char * pp;
     int printOffset = 0;
@@ -82,78 +82,24 @@ int bufferHexLine(char * p, int lData,char * buffer,int lBuffer)
 
     for (i = 0;i<lData;i++)
     {
-      if(i % 4 == 0 && i > 0 ) 
-         printOffset += sprintf(buffer+printOffset," %2.2X",*pp);
-      else
-       printOffset += sprintf(buffer+printOffset,"%2.2X",*pp);
-      pp ++; 
+       if(i % 4 == 0 && i > 0 ) 
+           printOffset += sprintf(pBuffer+printOffset," %2.2X",*pp);
+       else
+         printOffset += sprintf(pBuffer+printOffset,"%2.2X",*pp);
+        pp ++; 
     }
-    * (buffer+printOffset) = 0; // make the trailing , a trailing null
-    return 0;
+    * (pBuffer+printOffset) = 0; // make the trailing , a trailing null
+    return &ccpBuffer[0];
 }
 
-
-
-static void print_octet_string (
-    int                 indent,
-    gsk_size            length,
-    void *              data)
+void * printHexLine(char * p, int lData)
 {
-    int                 i, j;
-    gsk_octet           *src = (gsk_octet *)data;
+    // ggchar buffer[1000];
+    printf("%s\n",bufferHexLine(p,lData)) ; // ,&buffer[0],sizeof(buffer));
+    // printf("%s\n",buffer);
 
-    for (i=0; i<length; i+=16) {
 
-        printf("%s", "Octet");
-
-        for (j=0; j<indent; j++)
-            printf(" ");
-
-        for (j=0; j<16; j++, src++) {
-            if (i+j >= length)
-                break;
-
-            printf(" %2.2X", *src);
-        }
-
-        printf("\n");
-    }
 }
-
-#ifdef delete
-static void old_print_oid ( gsk_oid * oid)
-{
-    int n = oid -> count;
-    int i;
-    gsk_uint32 * start = oid -> elements;
-//  printf("print_oid %u\n",n);
-//  printHex(stdout,start,n*4);
-    printf("%s", "OID     ");
-    for (i=0; i<n     ;i++  ) {
-
-        printf("%u ",* start);
-        start ++;
-    }
-        printf("\n");
-}
-
-#endif
-
-void gsk_oid_to_string(gsk_oid * oid,char * buffer)
-{
-   int n = oid -> count;
-   int i;
-   int printOffset = 0;
-   gsk_uint32 * start = oid -> elements;
-   // printf(">>>>gsk_oid_to_string count  %d first %d\n",n,*start);
-  // printf("%s", "OID     ");
-   for (i=0; i<n ;i++  ) {
-        printOffset += sprintf(buffer+printOffset,"%u.\0",*start);
-        start++; // the next in the array
-   }
-   * (buffer+printOffset-1) = 0; // make the trailing , a trailing null
-}
-
 
 
 char * getLength(char * pInData, int * iLength)
@@ -227,7 +173,6 @@ char * getUserData(char * pInData )
   pChar  = getLength(pInData,&l);
   printf("Printing user data\n");
   printHex(stdout,pChar,l);  
-
   return pChar +l; // the next byte after this
 }
 
@@ -245,15 +190,15 @@ char * lookup_OIDS(char * pIn)
    }    
    return pIn; // what we passed in
 }
-
-char * printOID(char * pData,int * length)
+char * getOID2(char * pData,int * length)
 {
 
    char myBuffer[50];
-   char * returned = & myBuffer[0];
+   //char * returned = & myBuffer[0];
    int printOffset = 0;
    char * pEnd;
-   pEnd = pData + *length;    
+   pEnd = pData + *length;   
+   // the first 2 numbers are "compressed" into one field 
    int i1,i2;
    if  (( * pData) <= 39)
    {
@@ -284,33 +229,69 @@ char * printOID(char * pData,int * length)
    }
    * (myBuffer+printOffset-1) = 0; // remove the trailing ,
    // now convert a 1.2.3.4 string to a descriptive string
-   int nOIDS;
-   nOIDS = sizeof(OIDS)/sizeof(OIDS[0]);
-   int iOIDS;
-   for (iOIDS =0 ; iOIDS< nOIDS;iOIDS++)
+   return  lookup_OIDS(myBuffer);
+}
+
+char * printOID(char * pData,int * length)
+{
+   printf(">>> OIDS %s\n",getOID2(pData,length));
+   #ifdef delete
+    prinf("In printOID %s %d\n",__FILE__,__LINE__);
+   char myBuffer[50];
+   //char * returned = & myBuffer[0];
+   int printOffset = 0;
+   char * pEnd;
+   pEnd = pData + *length;   
+   // the first 2 numbers are "compressed" into one field 
+   int i1,i2;
+   if  (( * pData) <= 39)
    {
-      if (strcmp(OIDS[iOIDS].value,myBuffer) == 0)
+      i1 = 0;i2 = *pData;
+   }
+   else if  (( * pData) <= 79)
+   {
+         i1 = 1;i2 = (*pData) - 40; 
+   }
+   else
+   {
+      i1 = 2;i2 = (*pData) - 80;        
+   }
+   printOffset += sprintf(myBuffer+printOffset,"%u.%u.\0",i1,i2);
+   pData ++; 
+   while (pData < pEnd)
+   {
+      int value = 0;      
+      while ( *pData > 127) //top bit is on
       {
-         returned = OIDS[iOIDS].name;
-         break;
-      }
-   } 
+        value +=( * pData) & 0x7f; 
+        value = value * 128 ; /// shift it 
+        pData ++;
+      } 
+      value += * pData;
+      printOffset += sprintf(myBuffer+printOffset,"%u.\0",value);
+      pData ++; 
+   }
+   * (myBuffer+printOffset-1) = 0; // remove the trailing ,
+   // now convert a 1.2.3.4 string to a descriptive string
+   returned = lookup_OIDS(myBuffer);
    // strncpy(buffer,myBuffer,sizeof(myBuffer));
    printf(">>> OID %s\n",returned);  
-   return pData;
+   #endif
+   return pData + *length;
 }
+
+
 
 char * getOID(char * pInData) // int * lData)
 {  // char * pOID = pInData;
   int l;
   // int v = 0;
-  printHex(stdout,pInData,12);
+  // printHex(stdout,pInData,12);
   char * pData  = getLength(pInData,&l);
   printOID(pData,&l);
   char * pEnd = pData + l;
   //  replace with deleted
- 
-   return pEnd;
+  return pEnd;
 }
 
 int getCertAlgorithm(x509_certificate *   pX509, char * pBuffer,int lBuffer)
@@ -320,9 +301,10 @@ int getCertAlgorithm(x509_certificate *   pX509, char * pBuffer,int lBuffer)
 }    
     
 
-int getCertDate(gsk_timeval    *   pDate, char * pBuffer,int lOutput)
+char * getCertDate(gsk_timeval    *   pDate) // , char * pBuffer,int lOutput)
 {
   char * a;
+  char * pBuffer = &ccpBuffer[0];
   gsk_time_format time_format ; // routine sets this to type of value
   gsk_format_time (
       pDate,
@@ -334,28 +316,25 @@ int getCertDate(gsk_timeval    *   pDate, char * pBuffer,int lOutput)
                       a,   a+2,  a+4,   a+6,  a+8,  a+10);
 
   gsk_free_string(a);  // must free it once used
-  return 0;
+  return &ccpBuffer[0];
 }
 
-int getCertFromDate(x509_certificate *   pX509, char * pBuffer,int lBuffer)
+char *  getCertFromDate(x509_certificate *   pX509) // , char * pBuffer,int lBuffer)
 {
-    // if (pX509 -> tbsCertificate.validity.notBefore_present)
-       getCertDate(& pX509 -> tbsCertificate.validity.notBefore, pBuffer,lBuffer);
-    // /else strcpy(pBuffer,"**/**/** **:**:**");
+      return getCertDate(& pX509 -> tbsCertificate.validity.notBefore) ; // , pBuffer,lBuffer);
 }    
 
-int getCertToDate(x509_certificate *   pX509, char * pBuffer,int lBuffer)
+char * getCertToDate(x509_certificate *   pX509) // , char * pBuffer,int lBuffer)
 {
-    //if (pX509 -> tbsCertificate.validity.notAfter_present)
-       getCertDate(& pX509 -> tbsCertificate.validity.notAfter, pBuffer,lBuffer);
-    // else strcpy(pBuffer,"**/**/** **:**:**");
+     return getCertDate(& pX509 -> tbsCertificate.validity.notAfter);// , pBuffer,lBuffer);
 }    
 
 
 
-
-int getCertSI(x509_name  *   pX509_name, char * pBuffer,int lOutput)
+//  get cert signer or issuer
+char * getCertSI(x509_name  *   pX509_name) // , char * pBuffer,int lOutput)
 {
+    char * pBuffer = &ccpBuffer[0];
     char buffer[1024]; // should be big enough for most things
     char * pOutput; // we are returned the string
     gsk_status rc;
@@ -368,291 +347,86 @@ int getCertSI(x509_name  *   pX509_name, char * pBuffer,int lOutput)
           __FILE__, 
           __LINE__,
           rc,rc,gsk_strerror(rc)); 
-          return rc; 
+          return "Error getting the dn"; 
     } 
-    int lString = strlen(pOutput);
+    // int lString = strlen(pOutput);
     /// printf("====%s %d size %d\n",__FILE__, __LINE__, lString);
-    strncpy(pBuffer,pOutput,lOutput);
+    strcpy(pBuffer,pOutput);
     gsk_free_string(pOutput); 
-    return 0;
+    return pBuffer;
 }
 
-int getCertSerial(x509_certificate *   pX509, char * pBuffer,int lBuffer)
+char *  getCertSerial(x509_certificate *   pX509)// , char * pBuffer,int lBuffer)
 {
-  //printf("Serial:");
-  return bufferHexLine(pX509->tbsCertificate.serialNumber.data,
-                       pX509->tbsCertificate.serialNumber.length,
-                       pBuffer,
-                       lBuffer);
-}
+   return bufferHexLine(pX509->tbsCertificate.serialNumber.data,
+                        pX509->tbsCertificate.serialNumber.length);
 
-int getCertSubject(x509_certificate *   pX509, char * pBuffer,int lOutput)
-{
-    int rc;
-    rc = getCertSI(& pX509 ->tbsCertificate.subject,pBuffer,lOutput);
-    return rc;
+                       //pBuffer,
+                       //lBuffer);
+   // return pBuffer;
 }
-int getCertIssuer(x509_certificate *   pX509, char * pBuffer,int lOutput)
+char *  getCertSubject(x509_certificate *   pX509 ) //, char * pBuffer,int lOutput)
 {
-    int rc;
-    rc = getCertSI(& pX509 ->tbsCertificate.issuer,pBuffer,lOutput);
-    return rc;
+    return getCertSI(& pX509 ->tbsCertificate.subject); //,pBuffer,lOutput);
 }
-
+char * getCertIssuer(x509_certificate *   pX509 ) //, char * pBuffer,int lOutput)
+{
+    // int rc;
+    return getCertSI(& pX509 ->tbsCertificate.issuer); //,pBuffer,lOutput);
+    // return rc;
+}
 
 
 void printCertInfo( x509_certificate *   pX509)
 {
-  gsk_status gskrc;
-  // gsk_buffer cert;
-  
-  char * pIssuer;
-  char * pName;
-  printf("Serial:");
-  printHexLine(pX509->tbsCertificate.serialNumber.data,pX509->tbsCertificate.serialNumber.length);
-  pName   = "Unknown";
-  gskrc =  gsk_name_to_dn (
-             & pX509 ->tbsCertificate.subject,
-             &pName);
-  if (gskrc != 0)
-     printf("Subject gsk_name_to_dn  %s",  gsk_strerror(gskrc));
+      char buffer[1000];
+      int rc;
+      // getCertSubject(pX509, &buffer[0],sizeof(buffer))
+      printf("  Subject: %s\n",getCertSubject(pX509));// , &buffer[0],sizeof(buffer)));
+      printf("  Issuer:%s\n",getCertIssuer(pX509)); //, &buffer[0],sizeof(buffer)));
+      printf("  Serial:%s\n",getCertSerial(pX509)); // , &buffer[0],sizeof(buffer)));
+      
+      //rc =  getCertFromDate(pX509, &buffer[0],sizeof(buffer));
+      printf("  From data:%s\n",getCertFromDate(pX509));
 
-  printf("    Subject %s\n",pName);
+      // rc =  getCertToDate(pX509, &buffer[0],sizeof(buffer));
+      printf("  To data:%s\n",getCertToDate(pX509));
 
-  pIssuer   = "Unknown";
-  gskrc =  gsk_name_to_dn (
-         & pX509 -> tbsCertificate.issuer,
-         &pIssuer);
-  if (gskrc != 0)
-     printf("Issuer gsk_name_to_dn  %s",  gsk_strerror(gskrc));
-
-  printf("    Issuer  %s\n",pIssuer);
+      rc = getCertAlgorithm(pX509, &buffer[0],sizeof(buffer));
+      printf("  Cert algorithm: %s\n",buffer);
+      char * label;
  
-  // check to see if it is self signed
-  if (strcmp(pIssuer,pName) == 0)
-    printf("    Self signed\n");
-  gsk_free_string(pIssuer);
-  gsk_free_string(pName);
+      int iExt;
+      for (iExt= 0;;iExt++)
+      {
+         rc = getExtension(iExt,pX509, &label, &buffer[0], sizeof(buffer));
+         if (rc > 0 ) break;/// no more
+         printf("    %s %s\n",label,buffer);      
+      }
+}
 
-  // extract the not-before, and not-after dates
-  char * b;
-  char * a;
-
-  gsk_time_format time_format ; // routine sets this to type of value
-  gsk_format_time (
-      & pX509 -> tbsCertificate.validity.notBefore,
-      & time_format,
-      &b        );
-   gsk_format_time (
-      & pX509 ->  tbsCertificate.validity.notAfter,
-      & time_format,
-      &a           );
-
-   printf("    Valid date range"
-                     " %2.2s/%2.2s/%2.2s %2.2s:%2.2s:%2.2s "
-                     "to %2.2s/%2.2s/%2.2s %2.2s:%2.2s:%2.2s\n",
-                      b,   b+2,  b+4,   b+6,  b+8,  b+10,
-                      a,   a+2,  a+4,   a+6,  a+8,  a+10);
-
-   gsk_free_string(b);  // must free it once used
-
-   gsk_free_string(a);  // must free it once used
-   print_x509_algorithm_type(  pX509-> signatureAlgorithm.type, 1);// , indent 1
-   //printf("    signatureAlgorithm: %d\n",
-   //   pX509-> signatureAlgorithm.type);
-
-   // gsk_free_certificate(&x509);
-   // tbsCertificate
-   print_extensions(&pX509 -> tbsCertificate.extensions);
-return;
-}  
-
+//  we have been passed a certificate from a data stream
+// we need to decode it back to a normal certificate to process
 void  getcert(char * pData, int length, char * title)
 {
    gsk_status rc;
    gsk_buffer stream;
    stream.data = pData;
    stream.length = length;
-   x509_certificate  x;
- 
-   rc =  gsk_decode_certificate(& stream,&x );  
-   
+   x509_certificate  x509;
+   rc =  gsk_decode_certificate(& stream,&x509 );  
    if (rc != 0)
    {
      printf("%d gsk_decode cert %d %8.8x %s %s\n",__LINE__,
         rc,rc,gsk_strerror(rc),title); 
    }
-   
    else      
-      printCertInfo(&x);                
-}
-
-char * get_type_version(char * pInData,int * version)
-{
-    int l1; 
-    int iValue; 
-    char * pData = pInData;
-
-    checkAndGetNext(SEQUENCE,pData,&l1); 
-    checkAndGetNext(OID,pData,&l1); 
-    pData = printOID(pData,&l1); // returns the char after the data
-
-    checkAndGetNext(CONTEXT,pData,&l1);  
-    checkAndGetNext(SEQUENCE,pData,&l1); 
-
-    pData = getInteger(pData,&iValue); 
-    printf(">>> CMS version %u\n",iValue);
-    * version = iValue;
-    return pData;
+      printCertInfo(&x509);                
 }
 
 
 
-
- #ifdef delete
-      // char * pData = pInData;
-      char myBuffer[50];
-      // char c;
-      char * returned = & myBuffer[0];
-      int printOffset = 0;
-      // char * pNext;
-      // pNext = pData;
-      // int length;
-      // c = * pData;
-      char * pEnd;
-      //  length = lData;
-         //printf("Length %u\n",length);
-         pEnd = pData + l;    
-         int i1,i2;
-         if  (( * pData) <= 39)
-         {
-            i1 = 0;i2 = *pData;
-         }
-         else if  (( * pData) <= 79)
-         {
-               i1 = 1;i2 = (*pData) - 40; 
-         }
-         else
-         {
-            i1 = 2;i2 = (*pData) - 80;        
-         }
-         printOffset += sprintf(myBuffer+printOffset,"%u.%u.\0",i1,i2);
-         pData ++; 
-
-
-         while (pData < pEnd)
-         {
-            int value = 0;
-            
-            while ( *pData > 127) //top bit is on
-            {
-            value +=( * pData) & 0x7f; 
-            value = value * 128 ; /// shift it 
-            pData ++;
-            } 
-            value += * pData;
-            // printf("Value is %u\n",value);
-            printOffset += sprintf(myBuffer+printOffset,"%u.\0",value);
-            pData ++; 
-            // printHex(stdout,buffer,printOffset);
-         }
-         * (myBuffer+printOffset-1) = 0; // remove the trailing ,
-
-         int nOIDS;
-         nOIDS = sizeof(OIDS)/sizeof(OIDS[0]);
-         int iOIDS;
-         for (iOIDS =0 ; iOIDS< nOIDS;iOIDS++)
-         {
-            if (strcmp(OIDS[iOIDS].value,myBuffer) == 0)
-            {
-               returned = OIDS[iOIDS].name;
-               break;
-            }
-         } 
-         // strncpy(buffer,myBuffer,sizeof(myBuffer));
-         printf(">>> OID %s\n",returned);
-   #endif
-
-void print_cert(pkcs_certificate * pc )
-{
-    print_x509_algorithm_type(pc ->u.certificate. signatureAlgorithm.type,1);
-    
-    char longChar[8];
-    int lData = pc ->u.certificate.tbsCertificate.serialNumber.length  ;
-    memset(&longChar[0],0,8); // clear it
-    memcpy(&longChar[8-lData],
-            pc ->u.certificate.tbsCertificate.serialNumber.data, 
-            lData
-            ); 
-    long long ll;        
-    memcpy(&ll,&longChar,8);   
-    printHex(stdout,&longChar,8);        
-    printHex(stdout,&ll,8);         
-    //printf("Serial number Hex %16.llx\n",ll);
-    //long long ll = 104
-    ll = 104;
-    printf("16.llx  .%16.llx.\n",ll);
-    printf("16.16llx  .%16.16llx.\n",ll);
-    printf(".llx  .%.llx.\n",ll);
-    printf("llx  .%llx.\n",ll);
-    printf("Serial number Hex %llx\n",ll);
-    printHex(stdout,pc ->u.certificate.tbsCertificate.serialNumber.data,
-                    pc ->u.certificate.tbsCertificate.serialNumber.length );
-    // print_ascii(pc ->u.certificate.tbsCertificate.serialNumber,1 );
-
-    
-    gsk_status gskrc; 
-    char  subject[130];   
-    char  issuer[130];     
-    char * pName;   
-                                                        
-    pName   = "Unknown";                                                        
-    gskrc =  gsk_name_to_dn (                                                   
-            & pc ->u.certificate.tbsCertificate.subject,                                   
-            &pName); 
-    //if (rskrc != 0)
-    //    printf("===333 %s\n",gsk_strerror(gskrc));                                                        
-    if (gskrc != 0)                                                             
-        printf("Subject gsk_name_to_dn  %s",  gsk_strerror(gskrc));              
-    
-    printf("Subject name:%s\n",pName);
-    gsk_free_string(pName);                                                     
-                                                                                
-    // extract the issuer,       
-    pName   = "Unknown";                                                        
-    gskrc =  gsk_name_to_dn (                                                   
-        & pc ->u.certificate.tbsCertificate.issuer,                                        
-        &pName);                                                             
-    if (gskrc != 0)                                                             
-        printf("Issuer gsk_name_to_dn  %s",  gsk_strerror(gskrc));               
-    printf("Issuers name:%s\n",pName); 
-    gsk_free_string(pName); 
-    
-    // extract the valid times.
-    char   b[18]; 
-    char   a[18]; 
-    ccpformattime ( 
-        & pc ->u.certificate.tbsCertificate.validity.notBefore, 
-        &b[0]     ); 
-    printf("Not Before :%s\n",b);
-
-    ccpformattime ( 
-        & pc ->u.certificate.tbsCertificate.validity.notAfter, 
-        &a[0]        );  
-     printf("Not After : %s\n",a);  
-     //printf("Signature value:\n");
-     //printHex(stdout,pc ->u.certificate.signatureValue.data,
-     //                pc ->u.certificate.signatureValue.length);
-
-}
-
-char * ccpformattime(struct tm * timeval, 
-                         char * dest) 
-{ 
-// strftime(dest,18,"%y%m%d%H%M%SZ\n",timeval); 
- strftime(dest,18,"%y/%m/%d %H:%M:%SZ\0n",timeval); 
- return dest;
-} 
+       
 char * getAlgorithmType (x509_algorithm_type ai)
 {
      char * v = "Unknown type";
@@ -775,7 +549,16 @@ void print_certs(pkcs_certificates * pcs)
   {
     printf("Certificate %i\n",i);
     printf("==========\n");
-    print_cert(pc);
+    //print_cert(pc);
+    if (pc -> type == pkcs_certtype_certificate)
+        printCertInfo(& pc-> u.certificate);
+    else 
+    if (pc -> type == pkcs_certtype_extendedCertificate)
+    {
+        printf(">>>>>>>>>>>>Needs more work to print attributes etc \n\n");
+        printCertInfo(&pc-> u.extendedCertificate.extendedCertificateInfo.certificate );
+    }  
+
     pc ++;
     printf(" \n");
   }  
@@ -803,7 +586,7 @@ void print_gsk_attributes_signer( gsk_attributes_signer  * as)
    gsk_status gskrc; 
    char * pName;                               
    pName   = "Unknown";  
-   char output[60];                                                      
+   // char output[60];                                                      
    gskrc =  gsk_name_to_dn (                                                   
             &as -> signer,                                   
             &pName); 
@@ -811,50 +594,21 @@ void print_gsk_attributes_signer( gsk_attributes_signer  * as)
         printf("Attribute signer, signers name gsk_name_to_dn  %s\n",  gsk_strerror(gskrc));               
     printf("Attribute signers name:%s\n",pName); 
     gsk_free_string(pName); 
-
-    printf("Serial number Hex     :%s\n",hexof(
+    // char buffer[1000];
+    printf("Serial Number:%s\n",
+        bufferHexLine(as -> serialNumber.data,
+                      as -> serialNumber.length)) ;
+                     //  &buffer[0],sizeof(buffer)));
+    #ifdef delete                   
+    printf("Serial number Hex     :%s\n",hexof( //delete
         as -> serialNumber.data,
         as -> serialNumber.length,
         &output[0])  );
-
+    #endif 
     // algorithm type
     print_x509_algorithm_type(as-> digestAlgorithm,0); 
 }
 
-char * hexof(char * in, int length, char * out)
-{
-        int i; // input iterator
-        int o; // where in the output buffer
-        char chigh;
-        char clow;
-        char hex[16] = "0123456789ABCDEF";
-        int mylength = length;
-        if (length > 32)
-           mylength = 32; 
-        
-        o = 0; // the start   
-            
-        for (i = 0;i < mylength;i++)
-        {
-            chigh = in[i]>>4; // get the top nibble
-            out[o] = hex[chigh];
-            o += 1;
-            clow =  in[i]& 0x0f; // get the bottom nibble
-            //clow =  in[i]& 0x0f; // get the bottom nibble
-            out[o] = hex[clow];
-            o += 1;
-            if (i % 4 == 3) 
-                {
-                  out[o] = ' ';       
-                    o += 1;
-                }
-        }
-        out[o] = 0; // end the string
-        if (i >= 32)
-           memcpy(&out[o],"...",4);
-
-        return out;
-}
 
 char * A2E(char * b,int l)
 {
@@ -868,69 +622,6 @@ char * A2E(char * b,int l)
 }
 
 #include <printExtensions.h>
-
-
-#ifdef delete 
-void print_cert(pkcs_certificate * pc )
-{
-    print_x509_algorithm_type(pc ->u.certificate. signatureAlgorithm
-            .type,0);
-    
-    // Serial number
-    char output[60];
-     
- 
-    //printf("Serial number Hex     :%llx\n",ll);
-    printf("Serial number Hex     :%s\n",hexof(
-        pc ->u.certificate.tbsCertificate.serialNumber.data,
-        pc ->u.certificate.tbsCertificate.serialNumber.length,
-        &output[0])    );
-    
-    // get the subject and issuer names
-    gsk_status gskrc; 
-    //char  subject[130];   
-    //char  issuer[130];     
-    char * pName;   
-                                                        
-    pName   = "Unknown";                                                        
-    gskrc =  gsk_name_to_dn (                                                   
-            & pc ->u.certificate.tbsCertificate.subject,                                   
-            &pName); 
-                                                      
-    if (gskrc != 0)                                                             
-        printf("Subject gsk_name_to_dn  %s\n",  gsk_strerror(gskrc));              
-    
-    printf("Subject name          :%s\n",pName);
-    gsk_free_string(pName);                                                     
-                                                                                
-    // extract the issuer,       
-    pName   = "Unknown";                                                        
-    gskrc =  gsk_name_to_dn (                                                   
-        & pc ->u.certificate.tbsCertificate.issuer,                                        
-        &pName);                                                             
-    if (gskrc != 0)                                                             
-        printf("Issuer gsk_name_to_dn  %s\n",  gsk_strerror(gskrc));               
-    printf("Issuers name          :%s\n",pName); 
-    gsk_free_string(pName); 
-    
-    // extract the valid times.
-    char   buffer[18]; 
-  
-    printf("Not Before            :%s\n",
-        ccpformattime ( 
-            & pc ->u.certificate.tbsCertificate.validity.notBefore, 
-            &buffer[0]     ) );
-
-    printf("Not After             :%s\n",
-        ccpformattime ( 
-            & pc ->u.certificate.tbsCertificate.validity.notAfter, 
-            &buffer[0] ));    
-
-    print_x509_extensions(&pc ->u.certificate.tbsCertificate.extensions);
-
-}
-
-#endif
-
+#include <printASN2.h>
 
 #endif // stop multiple include

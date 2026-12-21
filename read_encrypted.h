@@ -26,7 +26,7 @@ https://www.rfc-editor.org/info/rfc5652/#page-18
 //         SEQ
 //           SET etc
 
-char * recipientInfo(char * pInData, int length)
+char * recipientInfo(char * pInData) // , int length)
 {
     int l1;  
     char * pData  = pInData; 
@@ -48,7 +48,7 @@ char * recipientInfo(char * pInData, int length)
     int lsi;
     lsi = pData + l1 - postInteger;  
 
-    get_signer_identifier(postInteger,lsi, "READ_ENC");  /* does not update pointers*/
+    get_signer_identifier(postInteger,lsi);  /* does not update pointers*/
     pData = postInteger + lsi;
 
     pData = checkAndGetNext(SEQUENCE,pData,&l1); // was pData
@@ -84,7 +84,7 @@ RecipientInfo ::= CHOICE {
 // Note.  You cannot use gsk_read_enveloped_data_msg() to extract information from
 // the data because you have to pass in valid and matching certificates - which we do 
 // not know.... that's the whole point of writing this code.
-char* read_Encrypted(gsk_buffer pInData, gsk_oid * oid,  int * cms_version)
+char* read_Encrypted(gsk_buffer pInData)// , gsk_oid * oid)
 {
     printf("....read_encrypted\n"); 
     int l1;
@@ -126,11 +126,11 @@ char* read_Encrypted(gsk_buffer pInData, gsk_oid * oid,  int * cms_version)
     while (pData < pEnd)
     {
         iLoop ++;
-        printf(">>> recipientInfo %d\n",iLoop);  
+        printf("\n>>> recipientInfo %d\n",iLoop);  
         pp = pData;
         checkAndGetNext(SEQUENCE,pData,&l1);
         pData += l1; // find the end of the sequence
-        pData = recipientInfo(pp,pData - pp); // length of all of it
+        pData = recipientInfo(pp) ; //,pData - pp); // length of all of it
     }
     // after loop
 

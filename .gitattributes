@@ -1,3 +1,4 @@
 *.h   zos-working-tree-encoding=ISO8859-1
-*.sh  zos-working-tree-encoding=ISO8859-1
+*.c   zos-working-tree-encoding=ISO8859-1
+*.md  zos-working-tree-encoding=utf-8
 *.sh  zos-working-tree-encoding=ISO8859-1

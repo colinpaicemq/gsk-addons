@@ -46,7 +46,7 @@
   for (iLoop = 0; iLoop < messageCerts.count; iLoop++)
   {
      pkcs_certificate *    pCertificate;
-     pCertificate = & messageCerts.certificates[0];
+     pCertificate = & messageCerts.certificates[iLoop];
      printCertInfo(& (pCertificate -> u.certificate));
   }
 
@@ -54,7 +54,7 @@
   for (iLoop = 0; iLoop < messageCerts.count; iLoop++)
   {
      pkcs_certificate *    pCertificate;
-     pCertificate = & messageCerts.certificates[0];
+     pCertificate = & messageCerts.certificates[iLoop];
      printCertInfo(& (pCertificate -> u.certificate));
   }
   return 0;

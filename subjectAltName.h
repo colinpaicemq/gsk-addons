@@ -1,9 +1,10 @@
 //  Various print utilities
 #ifndef PRINTSAN
 #define PRINTSAN
-char *  subjectAltName(char * pIn,char * pBuffer, int lBuffer)
+char *  subjectAltName(char * pIn) // ,char * pBuffer, int lBuffer)
 {
     char * pData = pIn;
+    char * pBuffer = &ccpBuffer[0];
     int l1;
     int printOffset = 0;
     sprintf(pBuffer,"Error doing subjectAltName");
@@ -58,7 +59,7 @@ char *  subjectAltName(char * pIn,char * pBuffer, int lBuffer)
         }
 
     }
-
+    return &ccpBuffer[0];
 }
 char *  printSubjectAltName(char * pIn)
 {

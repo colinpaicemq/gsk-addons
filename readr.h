@@ -92,7 +92,7 @@ typedef struct _gskdb_record {
 */
    //gskdb_record * ringRecord[num_records];
    //pkcs_certificate p_certificate[num_records];
-   pkcs_cert_key certKeys[num_records]; 
+   //pkcs_cert_key certKeys[num_records]; 
    int iCert;
    pkcs_certificate pc; // [num_records]; 
    pkcs_cert_key cert_key ;  //[num_records];
@@ -112,10 +112,10 @@ typedef struct _gskdb_record {
          rc,rc,gsk_strerror(rc)); 
          return rc;
       }
-      int i;
+      // int i;
 
 
-      i = iCert -1; // because keyringstarts at 1
+      // i = iCert -1; // because keyringstarts at 1
       pc.type =   pkcs_certtype_certificate ;
       pc.u.certificate = ringRecord -> u.certificate;
       cert_key.certificate = pc;
@@ -124,97 +124,31 @@ typedef struct _gskdb_record {
       cert_keys.count = 1;  // num_records;
       cert_keys.certKeys = &  cert_key; // &cert_key[0]; // &keys[0]; 
       rc = read_encrypted(cert_keys, content_info );
-      // printf("After read encrypted %8.8x\n",rc);
-      //hRingl = hRing;
 
-      //printf("zzzzHring3 %d %8.8x\n",hRing,hRing);
-      //printHex(stdout,hRing,4);
-      //long ll = (long) hRing;
-      //memcpy(&ll,&hRing,4);
+      pkcs_certificates certificates;
+      certificates.count = 1;
+      certificates.certificates = & pc; 
 
-  pkcs_certificates certificates;
-  certificates.count = 1;
-  certificates.certificates = & pc; 
-  // printf("readr !! %d %8.8x\n",hRing,hRing);
-  // printHex(stdout,hRing,4);
-  #ifdef no  
-  gskdb_data_source dataSource;
-  dataSource.type = gskdb_source_key_database ; // keyring 
-  dataSource.flags = 0;
-  dataSource.u.handle  = hRing;
+      verifycertificate(hRing,& pc.u.certificate);
 
 
-//  dataSource.type = gskdb_source_trusted_certs ;
-//  dataSource.flags = 0;
-//  dataSource.u.certs  = certificates;
-  
-  gskdb_data_sources  dataSources;
-  dataSources.count = 1;
-  dataSources.sources = & dataSource;
-
-  gsk_int32 issuerRecordId;
-
-
-  rc = gsk_validate_certificate_mode (
-    & dataSources,
-    &pc.u.certificate,
-    0, // accept root
-    & issuerRecordId, // issuer id
-    GSKCMS_CERT_VALIDATION_MODE_ANY,
-    0); 
-
-  // if (rc != 0)
-   printf("gsk_validate_certificate_mode %s %d %8.8x %s\n",
-  __FILE__,__LINE__,
-    rc, gsk_strerror(rc));
-
-
- #endif 
-
-verifycertificate(hRing,& pc.u.certificate);
-
-      //printf("yyyyHrin 3 %d %8.8x\n",hRing,hRing);
-      printRecord(ringRecord);
+      printRingInfo(ringRecord);
       if (rc == 0x03353033) continue; // the certificate did not unlock the data
-      char buffer[1000];
-      rc = getCertSubject(& ringRecord -> u.certificate, &buffer[0],sizeof(buffer));
-      printf("---- subject  return code %d data %s\n",rc,buffer);
-   
-      rc = getCertIssuer(& ringRecord -> u.certificate, &buffer[0],sizeof(buffer));
-      printf("---- issuer return code %d data %s\n",rc,buffer);
-
-      rc = getCertSerial(& ringRecord -> u.certificate, &buffer[0],sizeof(buffer));
-      
-      printf("---- Serial number  return code %d data %s\n",rc,buffer);
-
-      rc =  getCertFromDate(& ringRecord -> u.certificate, &buffer[0],sizeof(buffer));
-      printf("--- from data %s\n",buffer);
-
-      rc =  getCertToDate(& ringRecord -> u.certificate, &buffer[0],sizeof(buffer));
-      printf("--- to data %s\n",buffer);
-
-      rc = getCertAlgorithm(& ringRecord -> u.certificate, &buffer[0],sizeof(buffer));
-      printf("---Cert algorithm %s\n",buffer);
-      char * label;
-
-      printf(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Get extension\n\n\n");
-      int iExt;
-      for (iExt= 0;;iExt++)
-      {
-         rc = getExtension(iExt,&ringRecord -> u.certificate, &label, &buffer[0], sizeof(buffer));
-         if (rc > 0 ) break;/// no more
-            printf(".... extensions  %d %s %s\n",i,  label,buffer);      
-      }
-
-       printCertInfo(& ringRecord -> u.certificate) ;
+      // char buffer[1000];
+    
+      printCertInfo(& ringRecord -> u.certificate) ; 
+      // printCertInfo(& ringRecord -> u.certificate) ;
+      #ifdef delete
       if (cert_key.privateKey.privateKey.length == 0)
-            printf("There is no private key visible to this userid\n");
+            printf("The private key is NOT visible to this userid\n");
       else
             printf("The private key is visible to this userid\n");
-      printf("\n"); // dividing blank line 
+      printf("\n"); // dividing blank line
+      #endif 
 
    }   
 }
+
 int read_encrypted(pkcs_cert_keys cert_keys, pkcs_content_info content_info )
 {
    gsk_status rc ;

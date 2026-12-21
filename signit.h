@@ -15,7 +15,7 @@ void signit()
    }
 
 
-   gsk_process_option po = {0,0,0,0}; // enforce key has ensigning attributes
+   // gsk_process_option po = {0,0,0,0}; // enforce key has ensigning attributes
    char * pStorage ;
    #define size 16
    pStorage = malloc(size);
@@ -43,7 +43,7 @@ void signit()
    //rc = gsk_read_content_msg ( &buffer, &pci); // convert to pci
    //printf("gsk_read_content_msg : %8.8x %s\n", rc, gsk_strerror(rc)); 
    
-   pkcs_content_info output;
+   // pkcs_content_info output;
 
    pkcs_certificate pcX;
    pcX.type  =pkcs_certtype_certificate    ;
@@ -63,7 +63,7 @@ void signit()
    pck.privateKey = AMS2-> privateKey ;
    pkcs_cert_keys pcks;
    pcks.count = 1;
-   pkcs_cert_key keys[2]= {pck,pckX};
+   // pkcs_cert_key keys[2]= {pck,pckX};
    pcks.certKeys= &pck; // &keys[0];
    
    gsk_buffer oBuffer;
@@ -77,19 +77,19 @@ void signit()
      &buffer, //sk_buffer *            data, 
      &oBuffer ); //k_buffer *            stream); 
      #ifdef no
-   // rc = gsk_make_signed_data_content_extended( 
-   rc = gsk_make_signed_data_msg_extended(
-    po, // gsk_process_option         process_option, 
-  bbbb  2, // int                        version, 
-    // x509_alg_sha256WithRsaEncryption , // x509_algorithm_type        digest_algorithm, 
-   x509_alg_sha256Digest,   
-    1, // gsk_boolean                include_certificates, 
-    &pcks, //pkcs_cert_keys *           signer_certificates, 
-    NULL, //pkcs_certificates *        ca_certificates, 
-    &buffer,  //&pci,// pkcs_content_info *        content_data, 
-    NULL, //gsk_attributes_signers *   attributes_signers, 
-    &oBuffer//  & output //pkcs_content_info *        content_info); 
-   );b
+            // rc = gsk_make_signed_data_content_extended( 
+            rc = gsk_make_signed_data_msg_extended(
+            po, // gsk_process_option         process_option, 
+            2, // int                        version, 
+            // x509_alg_sha256WithRsaEncryption , // x509_algorithm_type        digest_algorithm, 
+            x509_alg_sha256Digest,   
+            1, // gsk_boolean                include_certificates, 
+            &pcks, //pkcs_cert_keys *           signer_certificates, 
+            NULL, //pkcs_certificates *        ca_certificates, 
+            &buffer,  //&pci,// pkcs_content_info *        content_data, 
+            NULL, //gsk_attributes_signers *   attributes_signers, 
+            &oBuffer//  & output //pkcs_content_info *        content_info); 
+            );b
 
    #endif
 
@@ -107,35 +107,7 @@ void signit()
    if (oBuffer.length > 1000000) return;
    printHex(stdout,oBuffer.data, llz);
    printASN(oBuffer.data, llz,1);
-  }
-  #ifdef delete
-  if (rc == 0)
-  {
-   
-   printType(output.type);
-   
-   // printHex(stdout,&output.type,8);
-
-   // printContentType(&output.contentType);
-   //printf(" contentype\n");
-   // printHex(stdout,&output.contentType,sizeof(output.contentType ));
-   printf("Data\n");
-   // printHex(stdout,output.content.data,output.content.length);
-  
-  } 
-
-  
-
-  printf("============================== %d\n",__LINE__);
-  int processedLength; 
-  processedLength = printASN(output.content.data,output.content.length,1); // initial offset 1
-  if ( processedLength < 0) 
-     printf("Return code from printASN %d\n",processedLength);
- // rc = unsign(&output);
-
-  #endif 
-  
-  
+  }  
 }
 
 //! 
