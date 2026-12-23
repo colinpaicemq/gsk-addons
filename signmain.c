@@ -7,7 +7,8 @@
 #include <string.h> 
 #include <errno.h> 
 #include <printhex.h>
-#include <print.h>
+// #include <print.h>
+#include <utilities.h>
 
 // #include >readLaels.h>
 
@@ -21,7 +22,8 @@ int main(int argc, char * argv[]) {
 
     gsk_handle hRing ; 
     int        count = 0; 
-    char * ring = "START1/TN3270";
+    //char * ring = "START1/TN3270";
+    char * ring = "COLIN/drq.ams.keyring" ;
     printf("Open keyring %s\n",ring);
     gskrc=  gsk_open_keyring (ring, 
                 &hRing, 
@@ -51,7 +53,15 @@ int main(int argc, char * argv[]) {
         return 8;
     }   
     gskdb_record * pRecord384 = 0; 
-    gskrc =  gsk_get_record_by_index(hRing,8,&pRecord384);  
+    int index = 7;
+    gskrc =  gsk_get_record_by_index(hRing,index,&pRecord384);  
+    if (gskrc == 0)
+       printf("gsk_get_record_by_index %0\n",index);
+    else 
+    {
+        printf("gsk_get_record_by_index %d failed %s\n",index,gsk_strerror(gskrc));
+        return 8;
+    }   
     // gskdb_record_type  rt;
     // printf("Sizeof gskdb_record_type %i\n",sizeof(gskdb_record_type));
 

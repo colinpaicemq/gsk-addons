@@ -102,7 +102,6 @@ int getExtension(int n, x509_certificate *   pX509, char ** label, char * pBuffe
         if( v == x509_ext_subjectKeyIdentifier )
         {
             *label =  "x509_ext_subjectKeyIdentifier";
-            // ext_subjectKeyIdentifier(pData,lData,pBuffer,lBuffer)
             if (*pData != OCTET)  
             {   
                 printf(" File %s line %d: Expected %s %2.2x \n",__FILE__,__LINE__,"OCTET",pData);
@@ -110,7 +109,6 @@ int getExtension(int n, x509_certificate *   pX509, char ** label, char * pBuffe
                 return   4;
             } 
             pData = getLength(pData,&l1);
-            //printf("FILE: %s %d %d\n",__FILE__,__LINE__,l1);
             bufferHexLine(pData,l1);
                         //   pBuffer,
                         //   lBuffer);
@@ -122,7 +120,7 @@ int getExtension(int n, x509_certificate *   pX509, char ** label, char * pBuffe
             {
                 *label =  "x509_ext_subjectAltName";
             subjectAltName(pData); //, pBuffer);
-           // printSubjectAltName(pData);
+            strcat(pBuffer,&ccpBuffer[0]);  
             }   
 
         else
@@ -158,14 +156,11 @@ int getExtension(int n, x509_certificate *   pX509, char ** label, char * pBuffe
             if ( * pData == IIA5String)  
             {
                pData = getLength(pData,&l1); 
-               // printHex(stdout,pData,l1);
-            //  checkAndGetNext(IIA5String,pData,&l1);
-            // printHex(stdout,pData,l1+16);
+
               A2E(pData,l1); // convert from ASCII to EBCDIC
               *(pData + l1) = 0;// set terminating null
-              // printf("?????   copy databack \n");
-              strncpy(pBuffer,pData,lBuffer);
-              // printf("%*.*s\n",l1,l1,pData);
+
+              strncat(pBuffer,pData,lBuffer);
             }
             else
             {

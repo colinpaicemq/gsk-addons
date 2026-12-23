@@ -569,7 +569,7 @@ void print_gsk_attributes_signers(gsk_attributes_signers  * ass)
 {
   gsk_attributes_signer * as; // one instance      
   int i;
-  printf("%d print_gsk_attributes_signers ci=ount %d\n",__LINE__, ass -> count );
+  printf("%d print_gsk_attributes_signers count %d\n",__LINE__, ass -> count );
   as = ass -> attributesSigners;
   for (i = 1;i <= ass -> count;i++)
   { 
@@ -592,19 +592,13 @@ void print_gsk_attributes_signer( gsk_attributes_signer  * as)
             &pName); 
    if (gskrc != 0)                                                             
         printf("Attribute signer, signers name gsk_name_to_dn  %s\n",  gsk_strerror(gskrc));               
-    printf("Attribute signers name:%s\n",pName); 
+    printf("  Attribute signers name:%s\n",pName); 
     gsk_free_string(pName); 
     // char buffer[1000];
-    printf("Serial Number:%s\n",
+    printf("  Serial Number:%s\n",
         bufferHexLine(as -> serialNumber.data,
                       as -> serialNumber.length)) ;
                      //  &buffer[0],sizeof(buffer)));
-    #ifdef delete                   
-    printf("Serial number Hex     :%s\n",hexof( //delete
-        as -> serialNumber.data,
-        as -> serialNumber.length,
-        &output[0])  );
-    #endif 
     // algorithm type
     print_x509_algorithm_type(as-> digestAlgorithm,0); 
 }

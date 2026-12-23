@@ -1,0 +1,108 @@
+printf("....Encrypt the data\n"); 
+                                                                                      
+//  pRecord points to the default record 
+gsk_buffer indata; 
+gsk_buffer outdata; 
+indata.data = "ABCDEF"; 
+indata.length = 6; 
+outdata.data  ="OUTDATA "; 
+outdata.length = 6 ; 
+                                                                                      
+pkcs_certificate cert; 
+cert.type = pkcs_certtype_certificate  ; 
+cert.u. certificate = pRecord -> u.certificate;   
+
+pkcs_certificate cert384; 
+cert384.type = pkcs_certtype_certificate  ; 
+cert384.u. certificate = pRecord384 -> u.certificate;   
+
+
+pkcs_cert_key cert_key[2]; 
+                                                                                      
+cert_key[0].certificate =  cert; 
+cert_key[0].privateKey  =  pRecord -> privateKey; 
+                                                  
+cert_key[1].certificate =  cert384; 
+cert_key[1].privateKey  =  pRecord384 -> privateKey; 
+                                                                                      
+pkcs_cert_keys cert_keys; 
+cert_keys.count = 2; 
+cert_keys.certKeys = &cert_key[0]; 
+   
+                                                                                      
+//pkcs_certificate cert; 
+//cert.type = pkcs_certtype_certificate  ; 
+//cert.u. certificate = pRecord -> u.certificate; 
+gsk_process_option po; 
+po.enforce_keyusage = 0; 
+po.enforce_content_length = 0; 
+po.enforce_keyparity = 0; 
+po.create_detached_signature  = 0; 
+
+pkcs_session_key session_key;
+session_key.encryptionType =  x509_alg_chaCha20Poly1305 ;
+session_key.encryptionKey.length=16;
+// A new key will be generated and returned in this parameter if the key address is NULL.
+session_key.encryptionKey.data = NULL;
+
+pkcs_certificates recipientCerts; 
+recipientCerts.count = 1;
+recipientCerts.certificates = &cert;
+
+//x509_alg_aesCbc128                  = 66,  /* 2.16.840.1.101.3.4.1.2    */          
+// x509_alg_aesCbc256                  = 67,  /* 2.16.840.1.101.3.4.1.42   */    
+// x509_alg_chaCha20Poly1305           = 68,  /*                           */    
+// gskrc =  gsk_make_signed_data_msg_extended (po, // no option 
+gskrc = gsk_make_enveloped_data_msg_extended(
+         po,  // options
+         0, // version 
+         &session_key,  // session key  returned
+         & recipientCerts,  // recipients public keys  
+         &indata, 
+         &outdata); 
+                                                                                                 
+if (gskrc == 0) 
+   printf("gsk_make_enveloped_data_msg_extended worked\n"); 
+else 
+{ 
+    printf("gsk_make_enveloped_data_msg_extended. %8.8x %s\n",gskrc,gsk_strerror(gskrc)); 
+    return 8; 
+} 
+printf("Outdata length %i\n",outdata.length); 
+printHex(stdout,outdata.data,outdata.length); 
+   
+//pkcs_certificates recipientCerts; 
+//recipientCerts.count = 1;
+//recipientCerts.certificates = &cert;
+
+x509_algorithm_type algorithm_type;
+gsk_size keySize;
+
+gskrc = gsk_read_enveloped_data_msg_extended (                                 
+    po,        //  gsk_process_option          process_option,                                   
+    &cert_keys, // pkcs_cert_keys *            recipient_keys,                                   
+    &outdata, //gsk_buffer *                stream,                                           
+    &algorithm_type, // x509_algorithm_type *       encryption_algorithm,                             
+    &keySize,// gsk_size *                  key_size,                                         
+    &indata);//gsk_buffer *                data);                                            
+                                                                                  
+
+if (gskrc == 0) 
+{ 
+    
+    
+    printf("gsk_read_enveloped_data_msg_extended worked\n"); 
+
+    printHex(stdout,indata.data,indata.length); 
+    printf("algorithm type %d\n",algorithm_type);
+    printf("keysize %d\n",keySize);
+} 
+else 
+{ 
+    printf("gsk_read_enveloped_data_msg_extended. failed %8.8x %s\n",gskrc,gsk_strerror(gskrc)); 
+    return 8; 
+}   
+
+    
+                                                                                                          
+// gsk_free_record(pRecord); // returns void 

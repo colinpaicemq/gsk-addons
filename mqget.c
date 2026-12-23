@@ -48,11 +48,14 @@
 
 #include <printhex.h>
 //#include <unsign.h>
+#ifdef delete
 #include <printASN2.h>
 #include <readr.h>
 #include <verifycertificate.h>
+#endif
 
-
+int  readr( char * data, int length);
+char *  printASN(char *  inData, int lData, int inIndent);
 
 
 // Overview

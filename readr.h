@@ -138,15 +138,7 @@ typedef struct _gskdb_record {
     
       printCertInfo(& ringRecord -> u.certificate) ; 
       // printCertInfo(& ringRecord -> u.certificate) ;
-      #ifdef delete
-      if (cert_key.privateKey.privateKey.length == 0)
-            printf("The private key is NOT visible to this userid\n");
-      else
-            printf("The private key is visible to this userid\n");
-      printf("\n"); // dividing blank line
-      #endif 
-
-   }   
+    }   
 }
 
 int read_encrypted(pkcs_cert_keys cert_keys, pkcs_content_info content_info )

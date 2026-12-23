@@ -98,7 +98,7 @@ pkcs_certificates signercerts;
 gskrc = gsk_read_signed_data_msg_extended( 
          po, // no option 
          &certs, //use local_certificates, 
-         &outdata,  // streadm 
+         &outdata,  // stream 
          &ul, // Set if certs were set locally or not 
          &msgcerts,  // returned cert  
          &signercerts, // signer_certificates 
