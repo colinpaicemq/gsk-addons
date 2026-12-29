@@ -19,7 +19,7 @@ p8="-Wc,LIST(c.lst),SOURCE,NOWARN64 -Wa,LIST,RENT"
 p8="                 "
 p8="-Wc,LIST(c.lst),SOURCE,SHOWINC                        "
 p8="-Wc,LIST(c.lst),SOURCE,SHOWINC,XREF                   "
-p8="-Wc,LIST(c.lst),SOURCE,SHOWINC,XREF,INFO(PAR,USE)     "
+p8="-Wc,LIST(c.lst),SOURCE,SHOWINC,XREF,INFO(PAR,USE,CNV) "
 
 p1="-Wc,arch(8),target(zOSV2R3),list,source,lp64,gonum,asm,float(ieee)"
 p1="-Wc,arch(8),target(zOSV2R3),gonum,float(ieee)"

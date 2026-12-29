@@ -27,12 +27,27 @@
 //*   Colin Paice - Initial Contribution
 
 
-#pragma csect (CODE,"SERVER")
-#pragma csect (STATIC,"SERVERS")
+//#pragma csect (CODE,"SERVER")
+//#pragma csect (STATIC,"SERVERS")
 
-#define _XOPEN_SOURCE_EXTENDED 1
-#undef _ALL_SOURCE
-#include <stddef.h>
+//#define _XOPEN_SOURCE_EXTENDED 1
+//#undef _ALL_SOURCE
+#include "stddef.h"
+#ifdef no
+// #ifdef __cplusplus 
+
+#include <sys/time>
+#include <string>
+#include <stdio>
+#include <ctype>
+#include <stdio>
+#include <stdlib>
+#include <cmqc>
+#include <cmqstrc>
+#include <stdlib>
+#include <stdio>
+#else
+#endif
 
 #include <sys/time.h>
 #include <string.h>
@@ -44,6 +59,7 @@
 #include <cmqstrc.h>
 #include <stdlib.h>
 #include <stdio.h>
+
 #define _XOPEN_SOURCE 500
 
 #include <printhex.h>

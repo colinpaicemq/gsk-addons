@@ -35,12 +35,14 @@ l1="-Wl,LIST,MAP,DLL,XREF  -q64"
 l1="-Wl,DLL     "
 l1="-Wl,DYNAM=DLL,DLL        "
 l1="-Wl,LIST,MAP,DLL,XREF,DYNAM=DLL  "
-l1="-Wl,LIST=NO,MAP,DLL,XREF=NO,DYNAM=DLL  "
+l1="-Wl,LIST=NO,MAP,XREF=NO,DYNAM=DLL  "
+l1="-Wl,MAP,DLL,XREF=NO,DYNAM=DLL                     "
+l1="-Wl,LIST=ALL,MAP,DLL,XREF=NO,DYNAM=DLL  "
 bind=" -I/usr/lib/GSKCMS31.x -I/usr/lib/GSKSSL.x "
 bind="   /usr/lib/GSKCMS31.x   /usr/lib/GSKSSL.x ./mqstuff.x  "
 bind="   /usr/lib/GSKCMS31.x   /usr/lib/GSKSSL.x              "
-rm ccp.bind.list
 echo "Bind"
 time /bin/xlc $name.o  -o ${name}.so     ${bind}                                      $l1    1>ccp.bind.list
 #ime /bin/xlc $name.o  -o ${name}.so   ${bind}               $l1    1>bind.lst
 rm CEE*
+#rm ccp.bind.list

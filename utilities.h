@@ -193,7 +193,7 @@ char * lookup_OIDS(char * pIn)
 char * getOID2(char * pData,int * length)
 {
 
-   char myBuffer[50];
+   char  * myBuffer = &ccpBuffer[0];
    //char * returned = & myBuffer[0];
    int printOffset = 0;
    char * pEnd;
@@ -234,53 +234,9 @@ char * getOID2(char * pData,int * length)
 
 char * printOID(char * pData,int * length)
 {
-   printf(">>> OIDS %s\n",getOID2(pData,length));
-   #ifdef delete
-    prinf("In printOID %s %d\n",__FILE__,__LINE__);
-   char myBuffer[50];
-   //char * returned = & myBuffer[0];
-   int printOffset = 0;
-   char * pEnd;
-   pEnd = pData + *length;   
-   // the first 2 numbers are "compressed" into one field 
-   int i1,i2;
-   if  (( * pData) <= 39)
-   {
-      i1 = 0;i2 = *pData;
-   }
-   else if  (( * pData) <= 79)
-   {
-         i1 = 1;i2 = (*pData) - 40; 
-   }
-   else
-   {
-      i1 = 2;i2 = (*pData) - 80;        
-   }
-   printOffset += sprintf(myBuffer+printOffset,"%u.%u.\0",i1,i2);
-   pData ++; 
-   while (pData < pEnd)
-   {
-      int value = 0;      
-      while ( *pData > 127) //top bit is on
-      {
-        value +=( * pData) & 0x7f; 
-        value = value * 128 ; /// shift it 
-        pData ++;
-      } 
-      value += * pData;
-      printOffset += sprintf(myBuffer+printOffset,"%u.\0",value);
-      pData ++; 
-   }
-   * (myBuffer+printOffset-1) = 0; // remove the trailing ,
-   // now convert a 1.2.3.4 string to a descriptive string
-   returned = lookup_OIDS(myBuffer);
-   // strncpy(buffer,myBuffer,sizeof(myBuffer));
-   printf(">>> OID %s\n",returned);  
-   #endif
+   printf("   OIDS %s\n",getOID2(pData,length));
    return pData + *length;
 }
-
-
 
 char * getOID(char * pInData) // int * lData)
 {  // char * pOID = pInData;
@@ -569,7 +525,7 @@ void print_gsk_attributes_signers(gsk_attributes_signers  * ass)
 {
   gsk_attributes_signer * as; // one instance      
   int i;
-  printf("%d print_gsk_attributes_signers count %d\n",__LINE__, ass -> count );
+  printf("print_gsk_attributes_signers count %d\n", ass -> count );
   as = ass -> attributesSigners;
   for (i = 1;i <= ass -> count;i++)
   { 

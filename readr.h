@@ -97,8 +97,16 @@ typedef struct _gskdb_record {
    pkcs_certificate pc; // [num_records]; 
    pkcs_cert_key cert_key ;  //[num_records];
    pkcs_cert_keys cert_keys;
-
-   
+  
+   int  dataType;
+   int cms;
+   dataType = isDataType(&input,& cms);
+   // printf("????isDatatype %d\n",dataType);
+   if (dataType == 0)
+   {
+      printf("Unexpected data record type %d\n",dataType);
+      return 8;
+   }
    for (iCert = 1; iCert <= num_records;iCert ++) // starts at 1
    {
       printf("\nCertificate number %i\n",iCert);
@@ -122,20 +130,18 @@ typedef struct _gskdb_record {
       cert_key.privateKey = ringRecord -> privateKey ;
       
       cert_keys.count = 1;  // num_records;
-      cert_keys.certKeys = &  cert_key; // &cert_key[0]; // &keys[0]; 
-      rc = read_encrypted(cert_keys, content_info );
-
-      pkcs_certificates certificates;
-      certificates.count = 1;
-      certificates.certificates = & pc; 
-
-      verifycertificate(hRing,& pc.u.certificate);
-
-
-      printRingInfo(ringRecord);
-      if (rc == 0x03353033) continue; // the certificate did not unlock the data
-      // char buffer[1000];
-    
+      cert_keys.certKeys = &  cert_key; // &cert_key[0]; // &keys[0];
+      if (dataType == pkcs_content_envelopedData ) 
+      {
+         rc = read_encrypted(cert_keys, content_info );
+         pkcs_certificates certificates;
+         certificates.count = 1;
+         certificates.certificates = & pc; 
+         verifycertificate(hRing,& pc.u.certificate);
+         printRingInfo(ringRecord);
+         if (rc == 0x03353033) continue; // the certificate did not unlock the data
+         // char buffer[1000];
+      }
       printCertInfo(& ringRecord -> u.certificate) ; 
       // printCertInfo(& ringRecord -> u.certificate) ;
     }   

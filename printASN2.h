@@ -53,17 +53,19 @@ void  get_signer_identifier(char * pData, int length)
    if ( rc != 0    ) 
    {   
      printf("File %s line %d gsk_decode_signer_identifier %d %8.8x %s\n",
-      __FILE__,__LINE__,     rc,rc,gsk_strerror(rc)); 
+      __FILE__,__LINE__,   rc,rc,gsk_strerror(rc)); 
+      printf("Data length %d\n",length);
+      printHex(stdout,pData, length );
       return;  
    } 
    char * pIssuer;
-   printf("Signer Identifier:\n");
+   printf("   Signer Identifier:\n");
    rc = gsk_name_to_dn( &sid.u.issuerAndSerialNumber.issuer,
                          &pIssuer); 
    if (rc == 0)
    {
       // int ll = sid.u.issuerAndSerialNumber.serialNumber.length;
-      printf("Issuer %s Serial:",pIssuer);
+      printf("   Issuer %s Serial:",pIssuer);
       printHexLine(sid.u.issuerAndSerialNumber.serialNumber.data,
                    sid.u.issuerAndSerialNumber.serialNumber.length);
    } 
@@ -113,6 +115,7 @@ char * getUCTIME(char * pInData)
 //  printASN 
 //
 //////
+#include <isDataType.h>
 
 
 char *  printASN(char *  inData, int lData, int inIndent)
@@ -136,33 +139,23 @@ char *  printASN(char *  inData, int lData, int inIndent)
   //
   inputData.data = inData;
   inputData.length = lData; 
-  pkcs_content_type pct;
-  gsk_oid  oid;
-  
+  int content_type;
   int cms_version;
-  rc = gsk_get_content_type_and_cms_version( 
-    &inputData,     // gsk_buffer *                content_info, 
-    & pct,           // pkcs_content_type *         content_info_type, 
-    & oid,         // gsk_oid *                   content_info_oid, 
-    &cms_version); // int *                       cms_version); 
+  content_type = isDataType(&inputData,&cms_version);
+  printf("%s %d return from isDataType %d\n",__FILE__,__LINE__,content_type);
 
-  if (rc != 0)
-  {  printf("File %s line %d:gsk_get_content_type_and_cms_version %d %8.8x %s\n",
-    __FILE__,__LINE__, rc,rc,gsk_strerror(rc));   
-      return (char * ) 0;
-  }
-  if (pct == pkcs_content_signedData) 
+  if (content_type == pkcs_content_signedData) 
       printf("...Data is SignedData\n");
     
   printf("... CMS version %d\n",cms_version);
 
-  if (pct == pkcs_content_signedData)
+  if (content_type == pkcs_content_signedData)
   {
      read_signed(inputData);
      printf("\n\nAfter read signed \n\n");
      // and continue below
   }
-  else if (pct == pkcs_content_envelopedData    )
+  else if (content_type == pkcs_content_envelopedData    )
   {   
     read_Encrypted(inputData); // ;  , &oid);   
     return;
@@ -229,13 +222,12 @@ pData = pSeq2;
     // dumphex
  
         checkAndGetNext(SEQUENCE,pData,&l1); 
+        // we need the start of the sequence ... for its length
+        int tempLength = pData +l1 - pSet;
         pEnd = pData + l1; 
 
             checkAndGetNext(SEQUENCE,pData,&l1); 
-           //pData  = getLength(pData,&l1);
-           //l1 =  pData + l1 - pSet;
-
-           get_signer_identifier(pSet,l1);
+            get_signer_identifier(pSet,tempLength);
            //pData +=l1 -2; // dont know -2 
        pData = pEnd;  
 
@@ -261,20 +253,19 @@ pData = pSeq2;
       // pData = getOID(pData); // pkcs7-data
       checkAndGetNext(SET,pData,&l1);   
       pData = getUCTIME(pData);
+
   pData = messageDigest(pData);
   
   if (pData <= 0) return (char * ) 0;
        //  encryption type
   
   checkAndGetNext(SEQUENCE,pData,&l1);      
-   // over the data to the next field
-      // dumphex
       pNext = pData + l1;
       
       checkAndGetNext(OID,pData,&l1); //  rsaEncryption 
       pData = printOID(pData,&l1); // returns the char after the data pkcs-7
       // the next data is the encryped data  
-      // which we will slip
+      // which we will skip
       // ...
        
       pData = pNext + l1;

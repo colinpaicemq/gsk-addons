@@ -8,14 +8,14 @@
 #include <errno.h> 
 #include <printhex.h>
 // #include <print.h>
-#include <utilities.h>
+//#include <utilities.h>
 
 // #include >readLaels.h>
 
-#include <printRecord.h>
+// #include <printRecord.h>
 
 int main(int argc, char * argv[]) { 
-    gsk_handle env_handle; 
+    // gsk_handle env_handle; 
     // int rc; 
 
     gsk_status gskrc; 

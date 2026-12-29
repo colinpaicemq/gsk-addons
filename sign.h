@@ -25,9 +25,9 @@ cert_key[0].privateKey  =  pRecord -> privateKey;
 cert_key[1].certificate =  cert384; 
 cert_key[1].privateKey  =  pRecord384 -> privateKey; 
                                                                                       
-pkcs_cert_keys cert_keys; 
-cert_keys.count = 2; 
-cert_keys.certKeys = &cert_key[0]; 
+pkcs_cert_keys cert_private_keys; 
+cert_private_keys.count = 2; 
+cert_private_keys.certKeys = &cert_key[0]; 
    
                                                                                       
 //pkcs_certificate cert; 
@@ -38,11 +38,12 @@ po.enforce_keyusage = 0;
 po.enforce_content_length = 0; 
 po.enforce_keyparity = 0; 
 po.create_detached_signature  = 0; 
+printf("??????????????????????????????????\n");
 gskrc =  gsk_make_signed_data_msg_extended (po, // no option 
          0, // version 
-         x509_alg_sha1Digest, // algoritm 
+         x509_alg_sha384Digest, // algoritm 
          1, // include certs 
-         &cert_keys, // the cert 
+         &cert_private_keys, // the cert 
          0, // no ca certs 
          &indata, 
          0, // no attrib signers 

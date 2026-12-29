@@ -167,9 +167,11 @@ char* read_Encrypted(gsk_buffer pInData)// , gsk_oid * oid)
         // display data like pkcs7-signedData 
         checkAndGetNext(SEQUENCE,pData,&l1);
         printf("  encryptedContentInfo: ");  
-        printf("contentEncryptionAlgorithm:"); // eg aes-128-cbc 
+        printf("contentEncryptionAlgorithm:  "); // eg aes-128-cbc 
             checkAndGetNext(OID,pData,&l1); 
+            // printHex(stdout,pData,l1);
             pData = printOID(pData,&l1); // returns the char after the data
+           // printf("....\n");
     return 0;                                                                                                       
 }
 
