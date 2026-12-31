@@ -70,8 +70,11 @@
 #include <verifycertificate.h>
 #endif
 
-int  readr( char * data, int length);
-char *  printASN(char *  inData, int lData, int inIndent);
+/*
+*/
+char * printASN(char *  inData, int lData, int inIndent);
+int   readr( char * data, int length);
+
 
 
 // Overview

@@ -116,6 +116,6 @@ char *  printSubjectAltName(char * pIn)
         }
 
     }
-
+    return pData;
 }
 #endif

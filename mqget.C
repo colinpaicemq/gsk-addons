@@ -26,7 +26,11 @@
 //* Contributors:
 //*   Colin Paice - Initial Contribution
 
-
+#ifdef __cplusplus
+#include <iostream>
+#include <ios>
+#include <iomanip>
+#endif
 //#pragma csect (CODE,"SERVER")
 //#pragma csect (STATIC,"SERVERS")
 
@@ -70,8 +74,8 @@
 #include <verifycertificate.h>
 #endif
 
- int  readr( char * data, int length);
-extern "C"  char *  printASN(char *  inData, int lData, int inIndent);
+extern "C++"  int  readr( char * data, int length);
+extern "C++"  char *  printASN(char *  inData, int lData, int inIndent);
 
 
 // Overview
@@ -93,6 +97,9 @@ extern "C"  char *  printASN(char *  inData, int lData, int inIndent);
 	 */
 
 
+#ifdef __cplusplus
+	using namespace std;
+#endif
 
 int  main(int argc, char *argv[]){
 	MQHOBJ serverHandle;
@@ -128,8 +135,11 @@ int  main(int argc, char *argv[]){
     int i;
 	printf("Compiled %s %s.\n",__DATE__,__TIME__);
 	#ifdef __cplusplus
-	printf("Compiled as c++\n");
+	cout << setw(40) <<  "Compiled as c++\n";
+	cout << setw(40) <<  "abc\n";
 	#endif
+	//printf("Compiled as c++\n");
+	// #endif
 	// printf("argc %i\n",argc);
     char * QNAME;
 	if (argc < 3)

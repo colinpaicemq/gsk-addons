@@ -6,6 +6,7 @@
    #include <string.h>
    #include <stdarg.h>
    #include <gskcms.h>
+   #include <gskssl.h>
    #include <printhex.h>
    #include <utilities.h>
    #include <printRecord.h>
@@ -14,44 +15,6 @@
 // else (printf("%d " #function "%8.8x %s\n",  __LINE__,rc, gsk_strerror(rc));) 
 int read_encrypted(pkcs_cert_keys keys, pkcs_content_info content_info );
 
-int  readr( char * data, int length)
-// int main( int argc, char *argv??(??))
-{
-   gsk_status rc ;
-   gsk_buffer  input;
-   input.data = data;
-   input.length = length;
-      //
-   // Convert the input data to content_info
-   //
-   pkcs_content_info content_info;
-
-   rc = gsk_read_content_msg (                  
-     &input ,//               stream,            
-     & content_info); //pkcs_content_info *         content_info);     
-   
-   if ( rc != 0 ) 
-   {   
-      printf("%d gsk_read_content_msg  %d %8.8x %s\n",__LINE__,
-      rc,rc,gsk_strerror(rc)); 
-      return rc;
-   }
-
-   gsk_handle hRing;
-   int   num_records;
-
-   gskdb_record * ringRecord; 
-   char * ringName = "COLIN/drq.ams.keyring" ;
-   rc =  gsk_open_keyring(ringName, & hRing, &num_records);
-   if ( rc != 0 ) 
-   {   
-     printf("%d gsk_open_keyring %d %8.8x %s\n",__LINE__,
-        rc,rc,gsk_strerror(rc)); 
-      return;  
-   } 
-   printf("gsk_open_keyring rc %i. %i records\n",rc,num_records);
-   //hRingl = hRing;
-   //printHex(stdout,hRing,32);
 /*
    typedef struct _pkcs_cert_keys {               
     int                         count;         
@@ -90,6 +53,45 @@ typedef struct _gskdb_record {
                                                            
 
 */
+int  readr( char * data, int length)
+// int main( int argc, char *argv??(??))
+{
+   gsk_status rc ;
+   gsk_buffer  input;
+   input.data = data;
+   input.length = length;
+      //
+   // Convert the input data to content_info
+   //
+   pkcs_content_info content_info;
+
+   rc = gsk_read_content_msg (                  
+     &input ,//               stream,            
+     & content_info); //pkcs_content_info *         content_info);     
+   
+   if ( rc != 0 ) 
+   {   
+      printf("%d gsk_read_content_msg  %d %8.8x %s\n",__LINE__,
+      rc,rc,gsk_strerror(rc)); 
+      return rc;
+   }
+
+   gsk_handle hRing;
+   int num_records;
+
+   gskdb_record * ringRecord; 
+   char * ringName = "COLIN/drq.ams.keyring" ;
+   rc =  gsk_open_keyring(ringName, & hRing, &num_records);
+   if ( rc != 0 ) 
+   {   
+     printf("%d gsk_open_keyring %d %8.8x %s\n",__LINE__,
+        rc,rc,gsk_strerror(rc)); 
+      return 0;  
+   } 
+   printf("gsk_open_keyring rc %i. %i records\n",rc,num_records);
+   //hRingl = hRing;
+   //printHex(stdout,hRing,32);
+
    //gskdb_record * ringRecord[num_records];
    //pkcs_certificate p_certificate[num_records];
    //pkcs_cert_key certKeys[num_records]; 
@@ -144,7 +146,8 @@ typedef struct _gskdb_record {
       }
       printCertInfo(& ringRecord -> u.certificate) ; 
       // printCertInfo(& ringRecord -> u.certificate) ;
-    }   
+    } 
+    return 0;  
 }
 
 int read_encrypted(pkcs_cert_keys cert_keys, pkcs_content_info content_info )

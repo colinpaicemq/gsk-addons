@@ -21,7 +21,7 @@ char *  ext_subjectKeyIdentifier( char * pData) // , char * pBuffer, int lBuffer
 }
 
 
-int  ext_keyUsage( x509_extension * ext, char * pBuffer) // , int lBuffer)
+void * ext_keyUsage( x509_extension * ext, char * pBuffer) // , int lBuffer)
 {
     // Data is type,length, field 
     // the top byte of the field data is how many bits are ignored in the last byte
@@ -36,9 +36,11 @@ int  ext_keyUsage( x509_extension * ext, char * pBuffer) // , int lBuffer)
     // x509_extension * x;
     int printOffset = 0;
     int length;
-    // int l1; // length of data returned
-    memcpy(&keyUsage,  ext -> value.data+3,1); // over the T,L,ignore bits field
-    memcpy(&keyUsage2, ext -> value.data+4,1); // possible part 2
+    // int l1; // lengt(h of data returned
+    memcpy(&keyUsage,  ((char *) ext -> value.data)+3,1); // over the T,L,ignore bits field
+    length = ext -> value.length;
+    // printf(">>>>>>>>>> %s %d length %d\n",__FILE__,__LINE__,length);
+    memcpy(&keyUsage2, ((char *)ext -> value.data)+4,1); // possible part 2
 
     //printf("Keyusage %2.2x\n", keyUsage);
     // https://www.rfc-editor.org/rfc/rfc5280.txt
@@ -52,11 +54,12 @@ int  ext_keyUsage( x509_extension * ext, char * pBuffer) // , int lBuffer)
     if ( keyUsage & 0x04) addText("KeyCertSign, ");
     if ( keyUsage & 0x02) addText("CRLSign, "); // only
     if ( keyUsage & 0x01) addText("EncryptOnly, "); // only
-    if (length > 1)
+    if (length > 4)
     {
         if ( keyUsage2 & 0x80) addText("DecryptOnly, ");
     } 
-    // printf(" %s\n",pBuffer);         
+    // printf(" %s\n",pBuffer);  
+    return (void *) 0 ;       
 }            
 
 // get extension ....  n and return the type and the value

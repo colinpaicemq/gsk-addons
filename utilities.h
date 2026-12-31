@@ -15,12 +15,16 @@ void print_gsk_attributes_signer(gsk_attributes_signer  * as);
 char * getAlgorithmType (x509_algorithm_type ai);
 void * printHexLine(char * p, int lData);
 
+int verifycertificate(gsk_handle hRing,x509_certificate * pCert);
+
 char * hexof(char * in, int length, char * out);
 
 char *  print_extensions( x509_extensions * pXE);
 char * printOID(char * pData,int * length);
-char * getInteger(char * pInData, int * value);
+extern "C" char * getInteger(char * pInData, int * value);
 
+int getExtension(int n, x509_certificate *   pX509, char ** label, char * pBuffer,int lBuffer);
+#ifdef no
 #define SEQUENCE 0x30
 #define INTEGER  0x02
 #define OCTET    0x04
@@ -58,7 +62,7 @@ if (*pData != name)  \
 // a = getLength2(type,__FILE__,__LINE__,a,b, #type);\
 // if ( a == 0) return (char *) 0 ;  // there was a problem
  
-
+#endif
 //#define checkTypeP(name) \
 //if (*pData != name)  \
 //   {   \
@@ -72,13 +76,13 @@ if (*pData != name)  \
 
 
 
-char * bufferHexLine(char * p, int lData) ///,char * buffer,int lBuffer)
+char * bufferHexLine(void * p, int lData) ///,char * buffer,int lBuffer)
 {
     char * pBuffer = &ccpBuffer[0];
     int i;
     char * pp;
     int printOffset = 0;
-    pp = p;
+    pp = (char * ) p;
 
     for (i = 0;i<lData;i++)
     {
@@ -92,16 +96,16 @@ char * bufferHexLine(char * p, int lData) ///,char * buffer,int lBuffer)
     return &ccpBuffer[0];
 }
 
-void * printHexLine(char * p, int lData)
+void * printHexLine(void * p, int lData)
 {
     // ggchar buffer[1000];
     printf("%s\n",bufferHexLine(p,lData)) ; // ,&buffer[0],sizeof(buffer));
     // printf("%s\n",buffer);
 
-
+   return 0;
 }
 
-
+#ifdef no
 char * getLength(char * pInData, int * iLength)
 {
   // move past the function
@@ -132,6 +136,21 @@ char * getLength(char * pInData, int * iLength)
   return pData; // the next valid data
  }
 
+
+char * getLength2(char type,char * fileName, int line, char * pInData, int * iLength, char * sType)
+{
+  
+   if (*pInData != type)  
+   {   
+    printf(" File %s line %d: Expected %s %2.2x \n",fileName,line,sType,type);
+    printHex(stdout,pInData,16); 
+    return (char *)  0;
+  } 
+  return getLength(pInData, iLength); // the data past the length
+}
+
+#endif
+
 char * getInteger(char * pInData, int * value)
 {
   char * pInteger = pInData;
@@ -150,18 +169,6 @@ char * getInteger(char * pInData, int * value)
 // #define checkAndGetNext(type,a,b) \
 // getLength2(type,__FILE__,__LINE__,a, #type);
 // this checks the type is as expected, gets the length of the data and points to the data
-
-char * getLength2(char type,char * fileName, int line, char * pInData, int * iLength, char * sType)
-{
-  
-   if (*pInData != type)  
-   {   
-    printf(" File %s line %d: Expected %s %2.2x \n",fileName,line,sType,type);
-    printHex(stdout,pInData,16); 
-    return (char *)  0;
-  } 
-  return getLength(pInData, iLength); // the data past the length
-}
 
 
 
@@ -562,7 +569,7 @@ void print_gsk_attributes_signer( gsk_attributes_signer  * as)
 
 char * A2E(char * b,int l)
 {
-   char ascii_tab[256] = ASCII_STRING ; 
+   char ascii_tab[256+1] = ASCII_STRING ;  // it needs the trailing null
    char * p = (char * ) b;
    for (int i = 0; i< l; i++ )
    {

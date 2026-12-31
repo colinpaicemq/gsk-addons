@@ -20,6 +20,6 @@ int isDataType(gsk_buffer * inputData, int * cms_version )
   }
   *cms_version = mycms_version;
 
-  printf("%s %d ... CMS version %d\n",__FILE__,__LINE__,mycms_version);
+  // printf("%s %d ... CMS version %d\n",__FILE__,__LINE__,mycms_version);
   return content_type;
 }

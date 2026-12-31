@@ -48,7 +48,7 @@ void  get_signer_identifier(char * pData, int length)
    stream.data = pData;
    stream.length = length; 
    pkcs_signer_id sid;
- 
+   
    rc =  gsk_decode_signer_identifier(1, & stream,&sid ); 
    if ( rc != 0    ) 
    {   
@@ -126,7 +126,7 @@ char *  printASN(char *  inData, int lData, int inIndent)
   char * pData = inData;
   // char * pStart = inData - 104;// start of the MQ data
   char * pEnd;
-  gsk_status rc;
+  // gsk_status rc;
   gsk_buffer inputData;
   int iValue;
   if (indent > 20) 
@@ -158,7 +158,7 @@ char *  printASN(char *  inData, int lData, int inIndent)
   else if (content_type == pkcs_content_envelopedData    )
   {   
     read_Encrypted(inputData); // ;  , &oid);   
-    return;
+    return (char * ) 0;
   }
   checkAndGetNext(SEQUENCE,pData,&l1); 
 //checkType(SEQUENCE) 

@@ -59,6 +59,7 @@ RecipientInfo ::= CHOICE {
 
 */
 
+#include <gsi.h>
 char * recipientInfo(char * pInData) // , int length)
 {
     int l1;  
@@ -78,22 +79,34 @@ char * recipientInfo(char * pInData) // , int length)
         // dont do anything with the value 
         
         postInteger = pData;
+        gsi gsi2(pData);
+        // printf("   Issuer %s Serial:",pIssuer);
+        std::cout << "Issuer:Serial:"; 
+        std::cout<< gsi2.getIssuer() ; // << gsi.getSerial();
+        std::cout<< ":"  << gsi2.getSerial() << "\n" ; 
+        pData = gsi2.after();
+        #ifdef delete
+       printf("???????????????????????????????????????????????????????\n");
         checkAndGetNext(SEQUENCE,pData,&l1);
 
             // points past the header... so we need to adjust it
             int lsi;
             lsi = pData + l1 - postInteger;  
+            printf("%s %d lsi %d\n",__FILE__,__LINE__,lsi);
 
             get_signer_identifier(postInteger,lsi);  /* does not update pointers*/
         // point over the signer identification
         pData = postInteger + lsi;
-
-        pData = checkAndGetNext(SEQUENCE,pData,&l1); // was pData
-            // data like rsaEncryption 
-            checkAndGetNext(OID,pData,&l1); 
-            pData = printOID(pData,&l1); // returns the char after the data
-
-    return pEnd;
+        #endif
+        KeyEncryptionAlgorithmIdentifier kai(pData);
+        std::cout <<"Key Encryption Algorithm Identifier:" << kai.value() << "\n";
+        #ifdef no
+                pData = checkAndGetNext(SEQUENCE,pData,&l1); // was pData
+                    // data like rsaEncryption 
+                    checkAndGetNext(OID,pData,&l1); 
+                    pData = printOID(pData,&l1); // returns the char after the data
+        #endif
+    return kai.after();
 }
 
 // Note.  You cannot use gsk_read_enveloped_data_msg() to extract information from
@@ -107,13 +120,13 @@ char* read_Encrypted(gsk_buffer pInData)// , gsk_oid * oid)
     char * pEnd;
     char * pp ;
     int iLoop = 0;
-   //int version= 0;gg
+   //int version= 0;
     int iValue;
     //
     // DO THE HEADERs
-    pData = pInData.data;   
+    pData = (char *) pInData.data;   
     // we neede to process the header to skip over it
-    header:
+    // header:
     {
         checkAndGetNext(SEQUENCE,pData,&l1);
             checkAndGetNext(OID,pData,&l1); // eg pkcs7-envelopedData 

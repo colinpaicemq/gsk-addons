@@ -1,4 +1,6 @@
- typedef struct tagOIDs {
+#ifndef COLINOIDS
+#define COLINOIDS
+typedef struct tagOIDs {
       char * value;
       char * name;
    } myOIDS;
@@ -41,3 +43,4 @@
                   };
                   
                  
+#endif                  
