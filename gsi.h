@@ -27,14 +27,11 @@ gsi::gsi(char * pIn)
   int l1;
   issuer = "";  // preset this
   serial = ""; 
-  checkAndGetNextThrow(SEQUENCE,pData,&l1);
-
   gsk_status rc;
   pData = pIn;
   pkcs_signer_id sid;
   checkAndGetNextThrow(SEQUENCE,pData,&l1);
   pEnd = pData + l1;
-
   l1 = pEnd - pIn;
   gsk_buffer stream;
   stream.data = pIn;
@@ -49,15 +46,21 @@ gsi::gsi(char * pIn)
       printHex(stdout,pData, l1 );
       return;  
   } 
+
   char * pIssuer;
   rc = gsk_name_to_dn( &sid.u.issuerAndSerialNumber.issuer,
                          &pIssuer); 
   if (rc == 0)
   {
-
       issuer = std::string(pIssuer);
       serial = std::string(bufferHexLine(sid.u.issuerAndSerialNumber.serialNumber.data,
                                          sid.u.issuerAndSerialNumber.serialNumber.length));
+
+      rc = gsk_free(pIssuer); 
+      if (rc != 0)
+      {
+        printf(".. %s %d return code from gsk_free %8.8x\n",__FILE__,__LINE__,rc);
+      }                             
                    
   } 
   else

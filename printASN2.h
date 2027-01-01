@@ -5,7 +5,7 @@
 
 #define dumphex {printf("Line %d\n",__LINE__); printHex(stdout,pData,32);}
 
-void  get_signer_identifier(char * pData, int length);
+// void  get_signer_identifier(char * pData, int length);
 
 #include <lookupOID.h>
 #include <gskcms.h>
@@ -39,7 +39,7 @@ SignerIdentifier ::= CHOICE {
         serialNumber CertificateSerialNumber }        
 */
 
-
+#ifdef delete
 // pass the signer id data.  Convert to issuer + serial number string
 void  get_signer_identifier(char * pData, int length)
 {
@@ -76,6 +76,8 @@ void  get_signer_identifier(char * pData, int length)
       return;  
    }       
 }
+
+#endif
 
 char * messageDigest(char  * pIn)
 {
@@ -219,8 +221,9 @@ pData = pSeq2;
     pData = getInteger(pData,&iValue);  
     
     pSet = pData; // save so we can get to the next section
+    pEnd = pData + l1; 
     // dumphex
- 
+ #ifdef del
         checkAndGetNext(SEQUENCE,pData,&l1); 
         // we need the start of the sequence ... for its length
         int tempLength = pData +l1 - pSet;
@@ -228,7 +231,19 @@ pData = pSeq2;
 
             checkAndGetNext(SEQUENCE,pData,&l1); 
             get_signer_identifier(pSet,tempLength);
+#endif 
+      try{
+        gsi gsi2(pData);
+        // printf("   Issuer %s Serial:",pIssuer);
+        std::cout << "Issuer:Serial:"; 
+        std::cout<< gsi2.getIssuer() ; // << gsi.getSerial();
+        std::cout<< ":"  << gsi2.getSerial() << "\n" ;             
            //pData +=l1 -2; // dont know -2 
+      }
+      catch (colinException e ){
+        std::cerr << "exception thrown" << e.what();  
+      }
+       
        pData = pEnd;  
 
   checkAndGetNext(SEQUENCE,pData,&l1); // sha256 
